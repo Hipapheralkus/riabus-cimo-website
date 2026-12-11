@@ -32,7 +32,7 @@ export default defineConfig({
       output: {
         // Vite 8 uses Rolldown, which requires the function form of manualChunks.
         // Group the React ecosystem into a stable "vendor" chunk for better caching.
-        manualChunks(id) {
+        manualChunks(id: string): string | undefined {
           if (/[\\/]node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/.test(id)) {
             return 'vendor';
           }

@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { OptimizedImage, EmailImage } from '../utils/ImageComponents';
+import type { ContactPerson } from '../types/exkurzie';
 
 // Layout wrapper for Exkurzie pages
-const ExkurzieLayout = ({ children }) => {
+const ExkurzieLayout = ({ children }: { children: ReactNode }) => {
   // Scroll to top on page navigation
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -26,8 +27,8 @@ const ExkurzieNavbar = () => {
 
   // Close mobile menu when clicking outside
   useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (isOpen && !event.target.closest('nav')) {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (isOpen && event.target instanceof Element && !event.target.closest('nav')) {
         setIsOpen(false);
       }
     };
@@ -94,7 +95,8 @@ const ExkurzieNavbar = () => {
 
 // Footer component for Exkurzie
 const ExkurzieFooter = () => {
-  const currentYear = new Date().getFullYear();
+  // Read the clock once per mount (lazy initializer) instead of on every render
+  const [currentYear] = useState(() => new Date().getFullYear());
   
   return (
     <footer className="bg-blue-700 text-white py-6">
@@ -113,8 +115,15 @@ const ExkurzieFooter = () => {
   );
 };
 
+interface TripCardProps {
+  name: string;
+  description: string;
+  features?: string[];
+  imageSrc?: string;
+}
+
 // Trip Card Component
-const TripCard = ({ name, description, features, imageSrc }) => {
+const TripCard = ({ name, description, features, imageSrc }: TripCardProps) => {
   return (
     <div className="bg-white rounded-lg shadow-md overflow-hidden transition-transform hover:transform hover:scale-105">
       <div className="h-64 bg-gray-200 flex items-center justify-center overflow-hidden">
@@ -142,7 +151,7 @@ const TripCard = ({ name, description, features, imageSrc }) => {
 };
 
 // Contact Info Card
-const ContactCard = ({ person }) => {
+const ContactCard = ({ person }: { person: ContactPerson }) => {
   return (
     <div className="bg-white rounded-lg shadow-md p-6 transition-all hover:shadow-lg">
       <h3 className="text-xl font-semibold text-blue-700 mb-3">{person.name}</h3>

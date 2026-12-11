@@ -1,9 +1,16 @@
-import React, { useEffect } from 'react';
+import { useEffect, type MouseEventHandler } from 'react';
 
-const ImageModal = ({ isOpen, imageUrl, alt, onClose }) => {
+interface ImageModalProps {
+  isOpen: boolean;
+  imageUrl: string;
+  alt: string;
+  onClose: () => void;
+}
+
+const ImageModal = ({ isOpen, imageUrl, alt, onClose }: ImageModalProps) => {
   // Close modal when Escape key is pressed
   useEffect(() => {
-    const handleEscKey = (event) => {
+    const handleEscKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         onClose();
       }
@@ -21,7 +28,7 @@ const ImageModal = ({ isOpen, imageUrl, alt, onClose }) => {
   if (!isOpen) return null;
 
   // Stop propagation to prevent closing when clicking on the image
-  const handleContentClick = (e) => {
+  const handleContentClick: MouseEventHandler<HTMLDivElement> = (e) => {
     e.stopPropagation();
   };
 

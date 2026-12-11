@@ -1,18 +1,22 @@
-// First, make sure your import statements at the top of App.jsx include CimoHome:
-import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Link, useParams } from 'react-router';
+// First, make sure your import statements at the top of App.tsx include CimoHome:
+import type { ReactNode } from 'react';
+import { BrowserRouter as Router, Routes, Route, Link } from 'react-router';
 import './App.css';
 import { Analytics } from "@vercel/analytics/react"
 
 // Import shared components
-import { OptimizedImage, EmailImage } from './utils/ImageComponents';
-import { ExkurzieLayout, ExkurzieNavbar, ExkurzieFooter, TripCard, ContactCard } from './components/ExkurzieComponents';
-import { CimoLayout, CimoNavbar, CimoFooter } from './components/CimoComponents';
+import { ExkurzieLayout, TripCard, ContactCard } from './components/ExkurzieComponents';
+import type { ContactPerson, Destination } from './types/exkurzie';
 
 // Import the Cimo product components
-import { CimoProductCategory, CimoContact, categoryNames, CimoHome } from './components/CimoProductComponents';
+import { CimoProductCategory, CimoContact, CimoHome } from './components/CimoProductComponents';
 // Common Components
-const Layout = ({ children, className }) => {
+interface LayoutProps {
+  children: ReactNode;
+  className: string;
+}
+
+const Layout = ({ children, className }: LayoutProps) => {
   return (
     <div className={`min-h-screen ${className}`}>
       {children}
@@ -47,7 +51,15 @@ const LandingPage = () => {
   );
 };
 
-const BusinessCard = ({ title, bgColor, textColor, path, description }) => {
+interface BusinessCardProps {
+  title: string;
+  bgColor: string;
+  textColor: string;
+  path: string;
+  description: string;
+}
+
+const BusinessCard = ({ title, bgColor, textColor, path, description }: BusinessCardProps) => {
   return (
     <Link to={path} className="w-full md:w-1/2 max-w-md">
       <div className={`${bgColor} ${textColor} p-8 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 h-full`}>
@@ -65,7 +77,7 @@ const BusinessCard = ({ title, bgColor, textColor, path, description }) => {
 
 const ExkurzieHome = () => {
   // Define the popular destinations
-  const destinations = [
+  const destinations: Destination[] = [
     {
       id: 'krakow',
       name: 'Krakov',
@@ -134,7 +146,7 @@ const ExkurzieHome = () => {
 
 const ExkurzieServices = () => {
   // Define popular destinations with features
-  const destinations = [
+  const destinations: Destination[] = [
     {
       id: 'krakow',
       name: 'Krakov',
@@ -166,7 +178,7 @@ const ExkurzieServices = () => {
   ];
   
   // Define our services
-  const services = [
+  const services: string[] = [
     'Organizovanie domácich exkurzií',
     'Organizovanie zahraničných exkurzií',
     'Profesionálne sprievodcovské služby',
@@ -250,7 +262,7 @@ const ExkurzieServices = () => {
 
 const ExkurzieContact = () => {
   // Contact people information
-  const contactPeople = [
+  const contactPeople: ContactPerson[] = [
     {
       name: "PaedDr. Jana Šimková",
       title: "Sprievodcovské služby a plánovanie exkurzií",

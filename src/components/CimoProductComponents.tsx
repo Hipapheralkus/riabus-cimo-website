@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, type MouseEventHandler } from 'react';
 import { Link, useParams } from 'react-router';
 import { CimoLayout } from './CimoComponents';
-import { OptimizedImage } from '../utils/ImageComponents';
+import type { Product, ProductCategory, ProductImageSide, ProductImageSize, ProductViewMode } from '../types/cimo';
 
 
 // Complete product data
-const productData = {
+const productData: Record<ProductCategory, Product[]> = {
   // Súbory kartičiek
   "karty": [
     // Slovenský jazyk
@@ -211,11 +211,23 @@ const productData = {
     // Add other categories if needed
 };
 
+// Own keys only: a plain `productData[category]` lookup would also accept
+// inherited names such as "constructor" or "toString".
+const isProductCategory = (category: string | undefined): category is ProductCategory =>
+  category !== undefined && Object.hasOwn(productData, category);
+
+interface ProductImageModalProps {
+  isOpen: boolean;
+  imageUrl: string;
+  alt: string;
+  onClose: () => void;
+}
+
 // Image Modal Component
-const ProductImageModal = ({ isOpen, imageUrl, alt, onClose }) => {
+const ProductImageModal = ({ isOpen, imageUrl, alt, onClose }: ProductImageModalProps) => {
   // Close modal when Escape key is pressed
   useEffect(() => {
-    const handleEscKey = (event) => {
+    const handleEscKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         onClose();
       }
@@ -233,7 +245,7 @@ const ProductImageModal = ({ isOpen, imageUrl, alt, onClose }) => {
   if (!isOpen) return null;
 
   // Stop propagation to prevent closing when clicking on the image
-  const handleContentClick = (e) => {
+  const handleContentClick: MouseEventHandler<HTMLDivElement> = (e) => {
     e.stopPropagation();
   };
 
@@ -249,7 +261,7 @@ const ProductImageModal = ({ isOpen, imageUrl, alt, onClose }) => {
           className="image-modal-image" 
           onError={(e) => {
             // Fallback to placeholder if image fails to load
-            e.target.src = `/api/placeholder/600/600`;
+            e.currentTarget.src = `/api/placeholder/600/600`;
           }}
         />
         <div className="mt-2 text-center text-gray-700">{alt}</div>
@@ -258,19 +270,31 @@ const ProductImageModal = ({ isOpen, imageUrl, alt, onClose }) => {
   );
 };
 
+interface ProductImageProps {
+  src?: string;
+  alt: string;
+  size?: ProductImageSize;
+  productId: string;
+  type: ProductImageSide;
+  category: ProductCategory;
+}
+
 // Product Image Component
-const ProductImage = ({ src, alt, size = 'md', productId, type, category }) => {
+const ProductImage = ({ src, alt, size = 'md', productId, type, category }: ProductImageProps) => {
   const [modalOpen, setModalOpen] = useState(false);
   const [imageError, setImageError] = useState(false);
   
-  // Add this useEffect to reset image error state when navigating
-  useEffect(() => {
-    // Reset error state when any of these props change
+  // Reset error state when any of these props change (e.g. when navigating).
+  // Done while rendering rather than in an effect, see
+  // https://react.dev/learn/you-might-not-need-an-effect
+  const [prevImage, setPrevImage] = useState({ productId, category, type });
+  if (prevImage.productId !== productId || prevImage.category !== category || prevImage.type !== type) {
+    setPrevImage({ productId, category, type });
     setImageError(false);
-  }, [productId, category, type]);
+  }
   
   // Determine image size based on prop
-  const sizeClasses = {
+  const sizeClasses: Record<ProductImageSize, string> = {
     sm: "h-16 w-16",
     md: "h-32 w-32",
     lg: "h-48 w-48"
@@ -352,8 +376,13 @@ const ProductImage = ({ src, alt, size = 'md', productId, type, category }) => {
   );
 };
 
+interface ProductCardViewProps {
+  products: readonly Product[];
+  category: ProductCategory;
+}
+
 // Product Card View Component
-const ProductCardView = ({ products, category }) => {
+const ProductCardView = ({ products, category }: ProductCardViewProps) => {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
       {products.map((product, index) => (
@@ -404,8 +433,13 @@ const ProductCardView = ({ products, category }) => {
   );
 };
 
+interface ViewToggleProps {
+  currentView: ProductViewMode;
+  onViewChange: (mode: ProductViewMode) => void;
+}
+
 // View Toggle Component
-const ViewToggle = ({ currentView, onViewChange }) => {
+const ViewToggle = ({ currentView, onViewChange }: ViewToggleProps) => {
   return (
     <div className="flex items-center space-x-4 mb-6">
       <span className="text-sm font-medium text-gray-700">Zobrazenie:</span>
@@ -444,7 +478,7 @@ const ViewToggle = ({ currentView, onViewChange }) => {
 };
 
 // Categories mapping for display names
-const categoryNames = {
+const categoryNames: Record<ProductCategory, string> = {
   "karty": "Súbory kartičiek",
   "obaly": "Obal na kartičky",
   "karticky-velke": "Kartičky (181 mm × 131 mm)",
@@ -460,34 +494,33 @@ const categoryNames = {
 
 // Component to display products by category
 const CimoProductCategory = () => {
-  const { category } = useParams();
-  const [products, setProducts] = useState([]);
-  const [subcategories, setSubcategories] = useState([]);
+  const { category } = useParams<'category'>();
   const [selectedSubcategory, setSelectedSubcategory] = useState('all');
-  const [viewMode, setViewMode] = useState('table'); // 'table' or 'cards'
+  const [viewMode, setViewMode] = useState<ProductViewMode>('table'); // 'table' or 'cards'
   
-  useEffect(() => {
-    if (category && productData[category]) {
-      setProducts(productData[category]);
-      
-      // Get unique subcategories
-      const subCats = [...new Set(productData[category].map(p => p.category))].filter(Boolean);
-      setSubcategories(subCats);
-      
-      // Reset selectedSubcategory when category changes
-      setSelectedSubcategory('all');
-    }
-  }, [category]);
+  // Reset selectedSubcategory when category changes. Done while rendering
+  // rather than in an effect, see https://react.dev/learn/you-might-not-need-an-effect
+  const [prevCategory, setPrevCategory] = useState(category);
+  if (category !== prevCategory) {
+    setPrevCategory(category);
+    setSelectedSubcategory('all');
+  }
+  
+  // Products and their unique subcategories are derived from the route
+  const products = isProductCategory(category) ? productData[category] : [];
+  const subcategories = [...new Set(products.map(p => p.category))].filter(
+    (subcat): subcat is string => Boolean(subcat)
+  );
   
   const filteredProducts = selectedSubcategory === 'all' 
     ? products 
     : products.filter(p => p.category === selectedSubcategory);
   
-  const handleViewChange = (mode) => {
+  const handleViewChange = (mode: ProductViewMode) => {
     setViewMode(mode);
   };
   
-  if (!category || !productData[category]) {
+  if (!isProductCategory(category)) {
     return (
       <CimoLayout>
         <div className="max-w-4xl mx-auto text-center">
@@ -662,7 +695,7 @@ const CimoHome = () => {
 };
 
 // Category Card Component
-const CategoryCard = ({ title, path }) => {
+const CategoryCard = ({ title, path }: { title: string; path: string }) => {
   return (
     <Link to={path}>
       <div className="bg-white rounded-lg shadow hover:shadow-md p-4 transition-shadow">
@@ -709,4 +742,4 @@ const CimoContact = () => {
   );
 };
 
-export { CimoProductCategory, CimoHome, CimoContact, categoryNames };
+export { CimoProductCategory, CimoHome, CimoContact };

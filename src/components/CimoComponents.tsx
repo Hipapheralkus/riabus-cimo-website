@@ -1,9 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { OptimizedImage } from '../utils/ImageComponents';
 
 // Layout wrapper for Cimo pages
-const CimoLayout = ({ children }) => {
+const CimoLayout = ({ children }: { children: ReactNode }) => {
   // Scroll to top on page navigation
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -23,7 +22,7 @@ const CimoLayout = ({ children }) => {
 // Navbar component for Cimo
 const CimoNavbar = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [activeDropdown, setActiveDropdown] = useState(null);
+  const [activeDropdown, setActiveDropdown] = useState<number | null>(null);
   
   // Categories from the uploaded document
   const categories = [
@@ -42,8 +41,8 @@ const CimoNavbar = () => {
 
   // Close mobile menu when clicking outside
   useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (isOpen && !event.target.closest('nav')) {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (isOpen && event.target instanceof Element && !event.target.closest('nav')) {
         setIsOpen(false);
       }
     };
@@ -55,7 +54,7 @@ const CimoNavbar = () => {
   }, [isOpen]);
 
   // Handle dropdown toggle for desktop
-  const toggleDropdown = (index) => {
+  const toggleDropdown = (index: number) => {
     setActiveDropdown(activeDropdown === index ? null : index);
   };
 
@@ -167,7 +166,8 @@ const CimoNavbar = () => {
 
 // Footer component for Cimo
 const CimoFooter = () => {
-  const currentYear = new Date().getFullYear();
+  // Read the clock once per mount (lazy initializer) instead of on every render
+  const [currentYear] = useState(() => new Date().getFullYear());
   
   return (
     <footer className="bg-emerald-700 text-white py-6">

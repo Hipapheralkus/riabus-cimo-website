@@ -1,7 +1,12 @@
-import React from 'react';
 import ProductImage from './ProductImage';
+import type { Product } from '../types/cimo';
 
-const ProductCardView = ({ products, category }) => {
+interface ProductCardViewProps {
+  products: readonly Product[];
+  category?: string;
+}
+
+const ProductCardView = ({ products, category }: ProductCardViewProps) => {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
       {products.map((product, index) => (

@@ -1,17 +1,30 @@
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
 import ImageModal from './ImageModal';
+import type { ProductImageSide, ProductImageSize } from '../types/cimo';
 
-const ProductImage = ({ src, alt, size = 'md', productId, type, category }) => {
+interface ProductImageProps {
+  src?: string;
+  alt: string;
+  size?: ProductImageSize;
+  productId: string;
+  type: ProductImageSide;
+  category?: string;
+}
+
+const ProductImage = ({ src, alt, size = 'md', productId, type, category }: ProductImageProps) => {
   const [modalOpen, setModalOpen] = useState(false);
   const [imageError, setImageError] = useState(false);
   
-  // Reset image error state when component props change
-  useEffect(() => {
+  // Reset image error state when component props change. Done while rendering
+  // rather than in an effect, see https://react.dev/learn/you-might-not-need-an-effect
+  const [prevImage, setPrevImage] = useState({ productId, category, type });
+  if (prevImage.productId !== productId || prevImage.category !== category || prevImage.type !== type) {
+    setPrevImage({ productId, category, type });
     setImageError(false);
-  }, [productId, category, type]);
+  }
   
   // Determine image size based on prop
-  const sizeClasses = {
+  const sizeClasses: Record<ProductImageSize, string> = {
     sm: "h-16 w-16",
     md: "h-32 w-32",
     lg: "h-48 w-48"
@@ -58,7 +71,7 @@ const ProductImage = ({ src, alt, size = 'md', productId, type, category }) => {
             className="max-h-full max-w-full product-image"
             onError={(e) => {
               // Fallback to placeholder if image fails to load
-              e.target.src = `/api/placeholder/128/128`;
+              e.currentTarget.src = `/api/placeholder/128/128`;
               setImageError(true);
             }}
           />

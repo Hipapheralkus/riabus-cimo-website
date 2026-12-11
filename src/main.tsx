@@ -8,7 +8,7 @@ import './App.css';
 import { Analytics } from "@vercel/analytics/react"
 
 // For accessibility and better user experience
-const handleFirstTab = (e) => {
+const handleFirstTab = (e: KeyboardEvent) => {
   if (e.key === 'Tab') {
     document.body.classList.add('user-is-tabbing');
     window.removeEventListener('keydown', handleFirstTab);

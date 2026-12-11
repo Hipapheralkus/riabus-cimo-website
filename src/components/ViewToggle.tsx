@@ -1,6 +1,11 @@
-import React from 'react';
+import type { ProductViewMode } from '../types/cimo';
 
-const ViewToggle = ({ currentView, onViewChange }) => {
+interface ViewToggleProps {
+  currentView: ProductViewMode;
+  onViewChange: (mode: ProductViewMode) => void;
+}
+
+const ViewToggle = ({ currentView, onViewChange }: ViewToggleProps) => {
   return (
     <div className="flex items-center space-x-4 mb-6">
       <span className="text-sm font-medium text-gray-700">Zobrazenie:</span>

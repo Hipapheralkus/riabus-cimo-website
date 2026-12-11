@@ -1,4 +1,10 @@
-import React, { useState } from 'react';
+import { useState, type ComponentPropsWithoutRef, type SyntheticEvent } from 'react';
+
+interface OptimizedImageProps extends ComponentPropsWithoutRef<'img'> {
+  src: string;
+  alt: string;
+  placeholderSrc?: string;
+}
 
 // Component that handles missing images gracefully
 const OptimizedImage = ({
@@ -9,20 +15,20 @@ const OptimizedImage = ({
   className = '',
   placeholderSrc = '/images/missing-image.webp', // Path to your missing image placeholder
   ...props
-}) => {
+}: OptimizedImageProps) => {
   const [error, setError] = useState(false);
   
   // Only log the error once, not continuously
-  const handleError = (e) => {
+  const handleError = (e: SyntheticEvent<HTMLImageElement>) => {
     if (!error) {
       console.log(`Image not found: ${src} - using placeholder instead`);
       setError(true);
       
       // Use the placeholder image
-      e.target.src = placeholderSrc;
+      e.currentTarget.src = placeholderSrc;
       
       // Remove the onerror handler to prevent infinite loops if placeholder also fails
-      e.target.onerror = null;
+      e.currentTarget.onerror = null;
     }
   };
   
@@ -39,8 +45,12 @@ const OptimizedImage = ({
   );
 };
 
+interface EmailImageProps extends ComponentPropsWithoutRef<'img'> {
+  email: string;
+}
+
 // Email Image component with improved error handling
-const EmailImage = ({ email, width = 200, height = 30, className = '', ...props }) => {
+const EmailImage = ({ email, width = 200, height = 30, className = '', ...props }: EmailImageProps) => {
   const [error, setError] = useState(false);
   
   // Get the username part for the image name
@@ -49,12 +59,12 @@ const EmailImage = ({ email, width = 200, height = 30, className = '', ...props 
   // Path to the email image
   const imagePath = `/images/emails/email-protected-${username}.webp`;
   
-  const handleError = (e) => {
+  const handleError = (e: SyntheticEvent<HTMLImageElement>) => {
     if (!error) {
       console.log(`Email image not found: ${imagePath} - using placeholder`);
       setError(true);
-      e.target.src = `/api/placeholder/${width}/${height}`;
-      e.target.onerror = null;
+      e.currentTarget.src = `/api/placeholder/${width}/${height}`;
+      e.currentTarget.onerror = null;
     }
   };
   
