@@ -2,10 +2,6 @@
 @source "../src";
 
 @theme {
-  --color-riabus-primary: #1e40af;
-  --color-riabus-secondary: #93c5fd;
-  --color-riabus-light: #eff6ff;
-  
   --color-cimo-primary: #059669;
   --color-cimo-secondary: #a7f3d0;
   --color-cimo-light: #ecfdf5;
