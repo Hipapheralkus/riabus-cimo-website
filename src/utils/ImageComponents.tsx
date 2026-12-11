@@ -1,83 +1,59 @@
-import { useState, type ComponentPropsWithoutRef, type SyntheticEvent } from 'react';
+import { useState, type ComponentPropsWithoutRef } from 'react';
+
+/** Shown instead of an image that is missing or fails to load. */
+const PLACEHOLDER_SRC = '/images/missing-image.svg';
 
 interface OptimizedImageProps extends ComponentPropsWithoutRef<'img'> {
-  src: string;
+  /** Without a source the placeholder is shown straight away. */
+  src: string | undefined;
   alt: string;
   placeholderSrc?: string;
 }
 
-// Component that handles missing images gracefully
+/** <img> that switches to a placeholder once if its source fails to load. */
 const OptimizedImage = ({
   src,
   alt,
   width = 120,
   height = 120,
   className = '',
-  placeholderSrc = '/images/missing-image.webp', // Path to your missing image placeholder
+  placeholderSrc = PLACEHOLDER_SRC,
   ...props
 }: OptimizedImageProps) => {
-  const [error, setError] = useState(false);
-  
-  // Only log the error once, not continuously
-  const handleError = (e: SyntheticEvent<HTMLImageElement>) => {
-    if (!error) {
-      console.log(`Image not found: ${src} - using placeholder instead`);
-      setError(true);
-      
-      // Use the placeholder image
-      e.currentTarget.src = placeholderSrc;
-      
-      // Remove the onerror handler to prevent infinite loops if placeholder also fails
-      e.currentTarget.onerror = null;
-    }
-  };
-  
+  // Remembers which source failed, so a new `src` gets its own attempt.
+  const [failedSrc, setFailedSrc] = useState<string | undefined>(undefined);
+  const showPlaceholder = src === undefined || failedSrc === src;
+
   return (
     <img
-      src={src}
+      {...props}
+      src={showPlaceholder ? placeholderSrc : src}
       alt={alt}
       width={width}
       height={height}
       className={className}
-      onError={handleError}
-      {...props}
+      // No handler on the placeholder, so a missing placeholder cannot loop.
+      onError={showPlaceholder ? undefined : () => setFailedSrc(src)}
     />
   );
 };
 
-interface EmailImageProps extends ComponentPropsWithoutRef<'img'> {
+interface EmailImageProps extends Omit<ComponentPropsWithoutRef<'img'>, 'src' | 'alt'> {
   email: string;
 }
 
-// Email Image component with improved error handling
-const EmailImage = ({ email, width = 200, height = 30, className = '', ...props }: EmailImageProps) => {
-  const [error, setError] = useState(false);
-  
-  // Get the username part for the image name
-  const username = email.split('@')[0];
-  
-  // Path to the email image
-  const imagePath = `/images/emails/email-protected-${username}.webp`;
-  
-  const handleError = (e: SyntheticEvent<HTMLImageElement>) => {
-    if (!error) {
-      console.log(`Email image not found: ${imagePath} - using placeholder`);
-      setError(true);
-      e.currentTarget.src = `/api/placeholder/${width}/${height}`;
-      e.currentTarget.onerror = null;
-    }
-  };
-  
+/** E-mail address drawn as an image (public/images/emails), so scrapers cannot read it. */
+const EmailImage = ({ email, width = 200, height = 30, ...props }: EmailImageProps) => {
+  const username = email.split('@')[0] ?? email;
+
   return (
-    <img
-      src={imagePath}
-      alt="E-mail contact"
+    <OptimizedImage
+      title="E-mailová adresa je obrázok kvôli ochrane pred spamom"
+      {...props}
+      src={`/images/emails/email-protected-${username}.webp`}
+      alt="E-mailový kontakt"
       width={width}
       height={height}
-      className={className}
-      title="Contact email (image to prevent spam)"
-      onError={handleError}
-      {...props}
     />
   );
 };

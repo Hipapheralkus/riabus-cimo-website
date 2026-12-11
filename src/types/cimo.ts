@@ -21,7 +21,10 @@ export interface Product {
   /** Subcategory label, offered as a choice above the product list. */
   category?: string;
   hasBackside: boolean;
-  /** Shown in the "Balenie" column for cenovky; no product sets it yet. */
+  /**
+   * Pieces per pack, e.g. "100 ks". Shown in the "Balenie" column, which only
+   * the cenovky page has; every cenovky product sets it.
+   */
   packaging?: string;
 }
 

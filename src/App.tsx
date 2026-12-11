@@ -2,7 +2,6 @@
 import type { ReactNode } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router';
 import './App.css';
-import { Analytics } from "@vercel/analytics/react"
 
 // Import shared components
 import { ExkurzieLayout, TripCard, ContactCard } from './components/ExkurzieComponents';
@@ -315,7 +314,6 @@ const NotFound = () => {
 function App() {
   return (
     <Router>
-      <Analytics />
       <Routes>
         <Route path="/" element={<LandingPage />} />
         

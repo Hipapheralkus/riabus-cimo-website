@@ -47,3 +47,50 @@
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
   }
 }
+
+/* Loading screen, no-JavaScript message and mouse-only focus outline for
+   index.html. They used to sit in an inline <style> there; the Content
+   Security Policy in vercel.json allows only stylesheets from this site.
+   This file is linked in <head>, so the loader is styled from the first paint. */
+/* Initial loading animation */
+.loader {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  width: 100%;
+  background-color: #f9fafb;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+}
+
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 5px solid rgba(30, 64, 175, 0.2);
+  border-radius: 50%;
+  border-top-color: #1e40af;
+  animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* For browsers with JavaScript disabled */
+.noscript-message {
+  padding: 20px;
+  text-align: center;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Hide focus outline for mouse users, but keep for keyboard users */
+body:not(.user-is-tabbing) button:focus,
+body:not(.user-is-tabbing) input:focus,
+body:not(.user-is-tabbing) select:focus,
+body:not(.user-is-tabbing) textarea:focus,
+body:not(.user-is-tabbing) a:focus {
+  outline: none;
+}

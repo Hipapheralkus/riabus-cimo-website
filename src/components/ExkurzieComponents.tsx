@@ -128,7 +128,7 @@ const TripCard = ({ name, description, features, imageSrc }: TripCardProps) => {
     <div className="bg-white rounded-lg shadow-md overflow-hidden transition-transform hover:transform hover:scale-105">
       <div className="h-64 bg-gray-200 flex items-center justify-center overflow-hidden">
         <OptimizedImage 
-          src={imageSrc || "/images/trip-placeholder.webp"} 
+          src={imageSrc}
           alt={name} 
           className="object-cover w-full h-full"
           width={400}
